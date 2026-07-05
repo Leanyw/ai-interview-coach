@@ -6,6 +6,8 @@ google-genai
 python-dotenv
 sqlalchemy
 aiosqlite
+asyncpg
+
 
 # testing
 pytest

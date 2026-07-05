@@ -26,9 +26,9 @@ class GeminiParseError(Exception):
 
 
 class GeminiInterviewService:
-    def __init__(self, settings: Settings):
+    def __init__(self, api_key: str, settings: Settings):
         self._settings = settings
-        self._client = genai.Client(api_key=settings.gemini_api_key)
+        self._client = genai.Client(api_key=api_key)
 
     # ---------- low-level call ----------
 

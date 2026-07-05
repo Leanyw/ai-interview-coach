@@ -91,7 +91,7 @@ tests/
 
 ## 6. Database
 
-Sudah pakai **SQLite** lewat SQLAlchemy async (`aiosqlite`), bukan lagi in-memory. Tabel dibuat otomatis saat server pertama kali start (lihat `lifespan` di `main.py` -> `init_db()`), jadi tidak perlu migrasi manual untuk setup awal.
+Sudah memakai **Supabase (PostgreSQL)** lewat SQLAlchemy async (`asyncpg`), menggantikan SQLite agar kompatibel dengan *ephemeral filesystem* saat di-deploy ke Vercel. Tabel dibuat otomatis saat server pertama kali start (lihat `lifespan` di `main.py` -> `init_db()`), jadi tidak perlu migrasi manual untuk setup awal.
 
 3 tabel yang dipakai:
 
@@ -101,15 +101,14 @@ Sudah pakai **SQLite** lewat SQLAlchemy async (`aiosqlite`), bukan lagi in-memor
 | `interview_questions` | Bank soal per sesi (hasil dari `/interview/questions`) |
 | `interview_turns` | Setiap giliran tanya-jawab + hasil evaluasinya (hasil `/interview/feedback`) -- inilah yang dipakai `/interview/summary` untuk agregasi |
 
-File DB defaultnya `interview_coach.db` di root project (bisa diganti lewat `DATABASE_URL` di `.env`). Untuk lihat isinya langsung:
+URL Koneksi Database diatur lewat `DATABASE_URL` di `.env`. Untuk lingkungan *serverless* seperti Vercel, sangat disarankan menggunakan **Transaction Pooler URL** milik Supabase (biasanya berjalan di port 6543) agar koneksi di-handle secara efisien dan mencegah kebocoran koneksi (connection leaks).
 
-```bash
-sqlite3 interview_coach.db "SELECT * FROM interview_sessions;"
+Contoh koneksi di `.env`:
+```env
+DATABASE_URL=postgresql+asyncpg://postgres.your_project:[YOUR-PASSWORD]@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres
 ```
 
-**Migrasi ke PostgreSQL nanti** (kalau butuh production-grade / multi-instance) tinggal ganti `DATABASE_URL` di `.env` ke `postgresql+asyncpg://user:pass@host:5432/dbname` dan install `asyncpg` -- kode di `db.py`, `db_models.py`, dan `repository.py` tidak perlu diubah sama sekali karena semuanya lewat SQLAlchemy (DB-agnostic).
-
-Kalau butuh histori skema formal (migrations) untuk kolaborasi tim / deployment berulang, tambahkan **Alembic** -- belum disertakan di scaffold ini karena `create_all()` di `init_db()` sudah cukup untuk tahap skripsi/demo.
+Kalau butuh histori skema formal (migrations) untuk kolaborasi tim / deployment berulang, tambahkan **Alembic** -- belum disertakan di scaffold ini karena `create_all()` di `init_db()` sudah cukup untuk tahap awal.
 
 ## 7. Catatan Desain Penting
 

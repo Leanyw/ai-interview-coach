@@ -2,7 +2,7 @@ import json
 import logging
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import repository
@@ -25,8 +25,17 @@ logger = logging.getLogger("interview_coach.router")
 router = APIRouter(prefix="/interview", tags=["interview"])
 
 
-def get_gemini_service(settings: Settings = Depends(get_settings)) -> GeminiInterviewService:
-    return GeminiInterviewService(settings)
+def get_gemini_service(
+    x_gemini_api_key: str | None = Header(default=None, alias="X-Gemini-API-Key"),
+    settings: Settings = Depends(get_settings),
+) -> GeminiInterviewService:
+    api_key = x_gemini_api_key
+    if not api_key:
+        raise HTTPException(
+            status_code=401,
+            detail="Header 'X-Gemini-API-Key' wajib diisi dengan API key Google Gemini Anda.",
+        )
+    return GeminiInterviewService(api_key=api_key, settings=settings)
 
 
 @router.post("/questions", response_model=QuestionsResponse)
